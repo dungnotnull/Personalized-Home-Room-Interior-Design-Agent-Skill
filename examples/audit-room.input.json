@@ -1,0 +1,8 @@
+{
+  "roomFunction": "living room",
+  "observations": [
+    { "dimension": "balance", "note": "All case goods clustered on one wall.", "severity": "warning" },
+    { "dimension": "lighting", "note": "Single ceiling fixture in a work zone.", "severity": "critical" },
+    { "dimension": "harmony", "note": "Palette drift across neutrals and brights.", "severity": "warning" }
+  ]
+}

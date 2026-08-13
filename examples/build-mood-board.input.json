@@ -1,0 +1,11 @@
+{
+  "styleLabel": "Mid-Century Modern",
+  "dominantColors": [
+    { "id": "oat", "label": "Oat", "hex": "#D9C9AE" },
+    { "id": "walnut-brown", "label": "Walnut Brown", "hex": "#5C3B22" },
+    { "id": "mustard", "label": "Mustard", "hex": "#C58B2A" }
+  ],
+  "materials": ["walnut", "teak", "boucle", "leather"],
+  "decorDensity": "balanced",
+  "notes": ["Anchor with a walnut credenza.", "Add a mustard ceramic lamp."]
+}

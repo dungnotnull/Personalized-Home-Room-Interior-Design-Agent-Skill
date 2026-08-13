@@ -1,0 +1,8 @@
+{
+  "roomFunction": "living room",
+  "totalAmount": 3000,
+  "currency": "USD",
+  "essentialsPct": 0.65,
+  "upgradesPct": 0.25,
+  "splurgePct": 0.10
+}

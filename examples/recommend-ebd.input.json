@@ -1,0 +1,5 @@
+{
+  "roomFunction": "sleep",
+  "population": ["recovering-from-surgery", "older-adult"],
+  "targetOutcomes": ["stress-reduction", "sleep-quality", "pain-management"]
+}

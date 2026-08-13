@@ -1,0 +1,33 @@
+{
+  "profile": {
+    "household": ["solo", "frequent-guests"],
+    "functions": ["sleep", "work", "relax"],
+    "constraints": ["renter-no-paint", "low-light", "small-footprint"]
+  },
+  "preferences": {
+    "statedStyleIds": ["scandinavian"],
+    "warmAffinity": 0.6,
+    "decorDensity": "balanced"
+  },
+  "room": {
+    "widthM": 3,
+    "lengthM": 4,
+    "heightM": 2.6,
+    "windowPositions": ["north"],
+    "windowCount": 1,
+    "doorPositions": ["south"]
+  },
+  "requiredFunctions": ["sleep", "work", "relax"],
+  "mustIncludePieces": ["queen bed", "desk", "2.5-seat sofa"],
+  "budget": {
+    "roomFunction": "sleep + work",
+    "totalAmount": 3000,
+    "currency": "USD"
+  },
+  "surface": "flooring",
+  "durabilityNeed": "medium",
+  "vocPreference": "low-voc-required",
+  "hasConflict": false,
+  "accessibilityRequested": false,
+  "sustainabilityRequested": true
+}

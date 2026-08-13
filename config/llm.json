@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "provider": "anthropic",
+  "model": "claude-opus-4-7",
+  "parameters": {
+    "temperature": 0.4,
+    "maxTokens": 4096,
+    "topP": 0.9
+  },
+  "retry": {
+    "maxAttempts": 3,
+    "backoffMs": 800,
+    "jitter": 0.25
+  },
+  "contextBudget": {
+    "maxInlineReferences": 3,
+    "maxOutputTokens": 4096,
+    "preserveForReasoning": 4096
+  }
+}

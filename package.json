@@ -1,0 +1,53 @@
+{
+  "name": "personalized-interior-design-skill",
+  "version": "1.0.0",
+  "description": "A deterministic, schema-validated interior-design agent skill: chain-of-thought router with 11 specialized sub-advisors (style, color, layout, lighting, materials, budget, accessibility, sustainability, evidence-based-design, biophilic-design, personalization). Zero external dependencies.",
+  "license": "MIT",
+  "keywords": [
+    "claude",
+    "agent-skill",
+    "interior-design",
+    "chain-of-thought",
+    "evidence-based-design",
+    "biophilic-design",
+    "mcdm",
+    "json-schema"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "main": "scripts/recommend-design.js",
+  "bin": {
+    "interior-recommend": "scripts/recommend-design.js",
+    "interior-palette": "scripts/build-palette.js",
+    "interior-plan": "scripts/propose-floor-plan.js",
+    "interior-budget": "scripts/estimate-budget.js",
+    "interior-audit": "scripts/audit-room.js",
+    "interior-moodboard": "scripts/build-mood-board.js",
+    "interior-ebd": "scripts/recommend-ebd.js",
+    "interior-biophilic": "scripts/recommend-biophilic.js"
+  },
+  "scripts": {
+    "test:scripts": "node tests/scripts.test.js",
+    "test:hooks": "node tests/hooks.test.js",
+    "test:research": "node tests/research.test.js",
+    "test:benchmark": "node tests/benchmark.js",
+    "test": "node tests/scripts.test.js && node tests/hooks.test.js && node tests/research.test.js && node tests/benchmark.js",
+    "smoke": "node scripts/recommend-design.js examples/recommend-design.input.json"
+  },
+  "files": [
+    "config/",
+    "tools/",
+    "scripts/",
+    "hooks/",
+    "references/",
+    "assets/",
+    "examples/",
+    "SKILL.md",
+    "README.md",
+    "CLAUDE.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "clearances": {
+    "primaryWalkwayM": 0.9,
+    "secondaryWalkwayM": 0.6,
+    "conversationGapM": 1.2,
+    "diningClearanceM": 0.75,
+    "bedClearanceM": 0.6,
+    "doorwayM": 0.81
+  },
+  "lighting": {
+    "ambientKelvin": { "min": 2700, "max": 3000 },
+    "taskKelvin": { "min": 3000, "max": 4000 },
+    "accentKelvin": { "min": 2700, "max": 3000 },
+    "criMinimum": 90,
+    "lumensPerSquareMeter": {
+      "ambient": 200,
+      "task": 400,
+      "accent": 150
+    },
+    "layers": ["ambient", "task", "accent"]
+  },
+  "colorPalette": {
+    "ratios": {
+      "dominant": 0.6,
+      "secondary": 0.3,
+      "accent": 0.1
+    },
+    "lrvRanges": {
+      "lightRoom": { "min": 50, "max": 90 },
+      "darkRoom": { "min": 65, "max": 95 }
+    }
+  },
+  "budget": {
+    "tiers": {
+      "essentials": "Things you must buy or change for the room to function for its primary purpose.",
+      "upgrades": "Quality bumps and pieces that materially change feel or durability.",
+      "splurge": "Statement pieces, art, or investment items that elevate the design."
+    },
+    "phaseOrder": ["essentials", "upgrades", "splurge"]
+  },
+  "ergonomics": {
+    "counterHeightCm": 92,
+    "deskHeightCm": 73,
+    "chairSeatHeightCm": 45,
+    "switchHeightCm": 105,
+    "grabBarHeightCm": 85
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "flags": {
+    "enableRouter": true,
+    "enableStyleAdvisor": true,
+    "enableColorPaletteAdvisor": true,
+    "enableSpacePlanningAdvisor": true,
+    "enableLightingAdvisor": true,
+    "enableMaterialAdvisor": true,
+    "enableBudgetAdvisor": true,
+    "enableAccessibilityAdvisor": true,
+    "enableSustainabilityAdvisor": true,
+    "enableEvidenceBasedDesignAdvisor": true,
+    "enableBiophilicDesignAdvisor": true,
+    "enablePersonalizationAdvisor": true,
+    "enableRenterFriendlyFallback": true,
+    "enableUniversalDesignDefaults": true,
+    "enableBudgetTiers": true,
+    "enableRoomAudit": true,
+    "enableMoodBoard": true,
+    "enableDisclaimerAttachment": true,
+    "enableSchemaValidation": true,
+    "enableHookDispatch": true,
+    "enableErrorRecovery": true,
+    "enableProfessionalReviewFlag": true,
+    "enableProgressiveDisclosure": true
+  }
+}

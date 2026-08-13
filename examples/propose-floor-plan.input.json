@@ -1,0 +1,12 @@
+{
+  "room": {
+    "widthM": 4,
+    "lengthM": 5,
+    "heightM": 2.6,
+    "windowPositions": ["north"],
+    "doorPositions": ["south"],
+    "windowCount": 1
+  },
+  "requiredFunctions": ["relax", "dine", "work"],
+  "mustIncludePieces": ["2.5-seat sofa", "dining table", "desk"]
+}

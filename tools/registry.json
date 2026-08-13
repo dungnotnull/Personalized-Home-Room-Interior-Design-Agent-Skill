@@ -1,0 +1,620 @@
+{
+  "version": "1.0.0",
+  "description": "Sub-advisor registry for the Personalized Home & Room Interior Design Agent Skill. Each entry binds a sub-advisor id to its description, references, output schema, disclaimer requirement, and deterministic script handler.",
+  "advisorOrder": [
+    "personalization-advisor",
+    "style-advisor",
+    "color-palette-advisor",
+    "space-planning-advisor",
+    "lighting-advisor",
+    "material-advisor",
+    "budget-advisor",
+    "accessibility-advisor",
+    "sustainability-advisor",
+    "evidence-based-design-advisor",
+    "biophilic-design-advisor"
+  ],
+  "advisors": {
+    "personalization-advisor": {
+      "name": "personalization-advisor",
+      "description": "Reconciles conflicting preferences and constraints using weighted MCDA. Runs first whenever the user request contains mixed signals (e.g., renter who wants built-ins, maximalist on a tight budget, dark walls in a low-light room).",
+      "references": ["references/personalization-decision-framework.md"],
+      "handler": "scripts/lib/mcdm.js::weightedSum",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["criteria", "options"],
+        "properties": {
+          "criteria": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "weight"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$" },
+                "label": { "type": "string", "minLength": 1 },
+                "weight": { "type": "number", "minimum": 0, "maximum": 1 }
+              }
+            }
+          },
+          "options": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "scores"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$" },
+                "label": { "type": "string", "minLength": 1 },
+                "scores": {
+                  "type": "object",
+                  "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "minProperties": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["ranked", "tieBreaker"],
+        "properties": {
+          "ranked": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "score", "rank"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "score": { "type": "number", "minimum": 0, "maximum": 1 },
+                "rank": { "type": "integer", "minimum": 1 }
+              }
+            }
+          },
+          "tieBreaker": { "type": "string" }
+        }
+      }
+    },
+    "style-advisor": {
+      "name": "style-advisor",
+      "description": "Maps the user profile (household, function, constraints, stated preferences) to a primary and secondary design style direction with adaptation notes.",
+      "references": ["references/design-principles.md", "references/style-catalog.md"],
+      "handler": "scripts/recommend-design.js::recommendStyle",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["profile", "preferences"],
+        "properties": {
+          "profile": {
+            "type": "object",
+            "required": ["household", "functions"],
+            "properties": {
+              "household": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "functions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "constraints": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "statedStyleIds": { "type": "array", "items": { "type": "string" } },
+              "warmAffinity": { "type": "number", "minimum": 0, "maximum": 1 },
+              "decorDensity": { "type": "string", "enum": ["minimal", "balanced", "layered", "maximalist"] }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["primary", "secondary", "adaptation"],
+        "properties": {
+          "primary": {
+            "type": "object",
+            "required": ["id", "label", "rationale"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "rationale": { "type": "string" }
+            }
+          },
+          "secondary": {
+            "type": "object",
+            "required": ["id", "label", "rationale"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "rationale": { "type": "string" }
+            }
+          },
+          "adaptation": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "color-palette-advisor": {
+      "name": "color-palette-advisor",
+      "description": "Generates a 60-30-10 color palette grounded in color theory, room function, lighting conditions, and stated style direction. Produces LRV-aware recommendations and finishes.",
+      "references": ["references/color-theory.md"],
+      "handler": "scripts/build-palette.js::buildPalette",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["styleId", "roomFunction", "lightCondition"],
+        "properties": {
+          "styleId": { "type": "string" },
+          "roomFunction": { "type": "string", "enum": ["sleep", "cook", "dine", "work", "relax", "entertain", "study", "play", "bath", "storage", "guest-sleep", "hobby"] },
+          "lightCondition": { "type": "string", "enum": ["bright", "neutral", "low-light"] },
+          "warmAffinity": { "type": "number", "minimum": 0, "maximum": 1 },
+          "existingAnchorColorId": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["dominant", "secondary", "accent", "finishTone", "lrvGuidance", "scheme", "rationale"],
+        "properties": {
+          "dominant": { "$ref": "#/definitions/colorToken" },
+          "secondary": { "$ref": "#/definitions/colorToken" },
+          "accent": { "$ref": "#/definitions/colorToken" },
+          "finishTone": { "type": "string", "enum": ["warm", "cool", "neutral"] },
+          "lrvGuidance": {
+            "type": "object",
+            "required": ["dominant", "secondary", "accent"],
+            "properties": {
+              "dominant": { "type": "number" },
+              "secondary": { "type": "number" },
+              "accent": { "type": "number" }
+            }
+          },
+          "scheme": { "type": "string", "enum": ["monochromatic", "analogous", "complementary", "split-complementary", "triadic"] },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "space-planning-advisor": {
+      "name": "space-planning-advisor",
+      "description": "Produces a furniture layout plan with focal-point orientation, conversation grouping, traffic-flow clearances, and sight lines, using anthropometrics from references/space-planning.md.",
+      "references": ["references/space-planning.md", "references/design-principles.md"],
+      "handler": "scripts/propose-floor-plan.js::proposeFloorPlan",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["room", "requiredFunctions"],
+        "properties": {
+          "room": {
+            "type": "object",
+            "required": ["widthM", "lengthM"],
+            "properties": {
+              "widthM": { "type": "number", "exclusiveMinimum": 0 },
+              "lengthM": { "type": "number", "exclusiveMinimum": 0 },
+              "heightM": { "type": "number", "minimum": 1.5 },
+              "doorPositions": { "type": "array", "items": { "type": "string", "enum": ["north", "south", "east", "west"] } },
+              "windowPositions": { "type": "array", "items": { "type": "string", "enum": ["north", "south", "east", "west"] } },
+              "windowCount": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "requiredFunctions": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "enum": ["sleep", "cook", "dine", "work", "relax", "entertain", "study", "play", "bath", "storage", "guest-sleep", "hobby"] }
+          },
+          "mustIncludePieces": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["focalPoint", "zones", "trafficFlowPaths", "sightLines", "clearanceCheck"],
+        "properties": {
+          "focalPoint": { "type": "string" },
+          "zones": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "function", "anchorPiece", "placement"],
+              "properties": {
+                "id": { "type": "string" },
+                "function": { "type": "string" },
+                "anchorPiece": { "type": "string" },
+                "placement": { "type": "string" },
+                "supportsPieces": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "trafficFlowPaths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["from", "to", "clearanceM"],
+              "properties": {
+                "from": { "type": "string" },
+                "to": { "type": "string" },
+                "clearanceM": { "type": "number" }
+              }
+            }
+          },
+          "sightLines": { "type": "array", "items": { "type": "string" } },
+          "clearanceCheck": {
+            "type": "object",
+            "required": ["minimumWalkwayM", "status", "violations"],
+            "properties": {
+              "minimumWalkwayM": { "type": "number" },
+              "status": { "type": "string", "enum": ["ok", "warning", "fail"] },
+              "violations": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "lighting-advisor": {
+      "name": "lighting-advisor",
+      "description": "Designs a layered ambient + task + accent lighting plan with placement, bulb specs (Kelvin, lumens, CRI), and control suggestions.",
+      "references": ["references/lighting-design.md"],
+      "handler": "scripts/propose-floor-plan.js::proposeLighting",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["roomAreaSqm", "roomFunction"],
+        "properties": {
+          "roomAreaSqm": { "type": "number", "exclusiveMinimum": 0 },
+          "roomFunction": { "type": "string", "enum": ["sleep", "cook", "dine", "work", "relax", "entertain", "study", "play", "bath", "storage", "guest-sleep", "hobby"] },
+          "renterConstraint": { "type": "boolean" },
+          "circadianPriority": { "type": "boolean" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["layers", "controlStrategy", "renterFriendlyNote"],
+        "properties": {
+          "layers": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["layer", "fixture", "kelvin", "approximateLumens", "placement"],
+              "properties": {
+                "layer": { "type": "string", "enum": ["ambient", "task", "accent"] },
+                "fixture": { "type": "string" },
+                "kelvin": { "type": "integer", "minimum": 2200, "maximum": 6500 },
+                "approximateLumens": { "type": "integer", "minimum": 100 },
+                "placement": { "type": "string" },
+                "cri": { "type": "integer", "minimum": 80, "maximum": 100 }
+              }
+            }
+          },
+          "controlStrategy": { "type": "string" },
+          "renterFriendlyNote": { "type": "string" }
+        }
+      }
+    },
+    "material-advisor": {
+      "name": "material-advisor",
+      "description": "Recommends materials and finishes (flooring, walls, textiles, hardware) compatible with style, household (pets, kids, allergies), durability needs, and budget.",
+      "references": ["references/material-and-finishes.md"],
+      "handler": "scripts/recommend-design.js::recommendMaterials",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["styleId", "surface"],
+        "properties": {
+          "styleId": { "type": "string" },
+          "surface": { "type": "string", "enum": ["flooring", "walls", "textiles", "hardware", "countertop"] },
+          "durabilityNeed": { "type": "string", "enum": ["high-traffic-pets-kids", "medium", "low"] },
+          "vocPreference": { "type": "string", "enum": ["low-voc-required", "neutral", "unrestricted"] }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["recommendations", "rationale"],
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["material", "durabilityNote"],
+              "properties": {
+                "material": { "type": "string" },
+                "spec": { "type": "string" },
+                "durabilityNote": { "type": "string" },
+                "sustainabilityNote": { "type": "string" }
+              }
+            }
+          },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "budget-advisor": {
+      "name": "budget-advisor",
+      "description": "Produces a tiered budget (essentials / upgrades / splurge) with itemized worksheet and phased rollout, plus affordability flags.",
+      "references": ["references/personalization-decision-framework.md"],
+      "handler": "scripts/estimate-budget.js::estimateBudget",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["roomFunction", "totalAmount", "currency"],
+        "properties": {
+          "roomFunction": { "type": "string" },
+          "totalAmount": { "type": "number", "minimum": 0 },
+          "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "SGD", "INR", "VND"] },
+          "essentialsPct": { "type": "number", "minimum": 0.4, "maximum": 0.85 },
+          "upgradesPct": { "type": "number", "minimum": 0.1, "maximum": 0.45 },
+          "splurgePct": { "type": "number", "minimum": 0.0, "maximum": 0.3 }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["total", "tiers", "phaseOrder", "currency", "affordabilityFlag"],
+        "properties": {
+          "total": { "type": "number", "minimum": 0 },
+          "currency": { "type": "string" },
+          "tiers": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["tier", "label", "allocation", "amount", "items"],
+              "properties": {
+                "tier": { "type": "string", "enum": ["essentials", "upgrades", "splurge"] },
+                "label": { "type": "string" },
+                "allocation": { "type": "number", "minimum": 0, "maximum": 1 },
+                "amount": { "type": "number", "minimum": 0 },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["label", "amount"],
+                    "properties": {
+                      "label": { "type": "string" },
+                      "amount": { "type": "number", "minimum": 0 }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "phaseOrder": { "type": "array", "items": { "type": "string", "enum": ["essentials", "upgrades", "splurge"] } },
+          "affordabilityFlag": { "type": "string", "enum": ["within-budget", "over-budget", "under-budget"] }
+        }
+      }
+    },
+    "accessibility-advisor": {
+      "name": "accessibility-advisor",
+      "description": "Generates universal-design guidance (aging in place, low vision, wheelchair users, sensory needs) with prioritized checklist items.",
+      "references": ["references/accessibility-and-ergonomics.md"],
+      "handler": "scripts/audit-room.js::auditAccessibility",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["scope"],
+        "properties": {
+          "scope": { "type": "array", "items": { "type": "string", "enum": ["aging-in-place", "wheelchair-user", "low-vision", "sensory-friendly", "multi-gen"] } },
+          "roomFunction": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["checklist"],
+        "properties": {
+          "checklist": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "priority", "rationale"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+                "rationale": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sustainability-advisor": {
+      "name": "sustainability-advisor",
+      "description": "Recommends low-VOC, FSC-certified, second-hand-first, and Energy-Star aligned choices for flooring, paint, lighting, and textiles.",
+      "references": ["references/sustainable-design.md"],
+      "handler": "scripts/audit-room.js::auditSustainability",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["surfaces"],
+        "properties": {
+          "surfaces": { "type": "array", "minItems": 1, "items": { "type": "string", "enum": ["paint", "flooring", "textiles", "lighting", "furniture", "appliances"] } }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["recommendations"],
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["surface", "spec", "rationale"],
+              "properties": {
+                "surface": { "type": "string" },
+                "spec": { "type": "string" },
+                "rationale": { "type": "string" },
+                "priority": { "type": "string", "enum": ["P0", "P1", "P2"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence-based-design-advisor": {
+      "name": "evidence-based-design-advisor",
+      "description": "Applies peer-reviewed healthcare and environmental-psychology findings (Ulrich, Kaplan, Allen) to residential interiors. Selects interventions (window-view, daylight, acoustic comfort, air quality, prospect-refuge, nature imagery, social-support, wayfinding) that target the user's stated outcomes.",
+      "references": ["references/evidence-based-design.md"],
+      "handler": "scripts/recommend-ebd.js::recommendEbd",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["roomFunction"],
+        "properties": {
+          "roomFunction": { "type": "string", "enum": ["sleep", "cook", "dine", "work", "relax", "entertain", "study", "play", "bath", "storage", "guest-sleep", "hobby"] },
+          "population": { "type": "array", "items": { "type": "string" } },
+          "targetOutcomes": {
+            "type": "array",
+            "items": { "type": "string", "enum": ["stress-reduction", "sleep-quality", "pain-management", "length-of-stay", "cognitive-restoration", "cognitive-function", "mood-regulation", "alertness", "respiratory-health", "sense-of-security", "social-wellbeing"] }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["recommendations", "mappedOutcomes", "population", "rationale"],
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "label", "pattern", "evidence", "priority"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "pattern": { "type": "string" },
+                "evidence": { "type": "string" },
+                "priority": { "type": "string", "enum": ["P0", "P1", "P2"] }
+              }
+            }
+          },
+          "mappedOutcomes": { "type": "array", "items": { "type": "string" } },
+          "population": { "type": "array", "items": { "type": "string" } },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+    "biophilic-design-advisor": {
+      "name": "biophilic-design-advisor",
+      "description": "Translates Kellert's three-tier biophilic framework and Browning's 14 patterns into specific in-room interventions. Filters by setting, budget, and exposure channel so the output is shippable, not aspirational.",
+      "references": ["references/biophilic-design.md"],
+      "handler": "scripts/recommend-biophilic.js::recommendBiophilic",
+      "disclaimer": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["setting"],
+        "properties": {
+          "setting": { "type": "string", "enum": ["home", "office", "bedroom", "kitchen", "bathroom", "institution"] },
+          "budget": { "type": "string", "enum": ["low", "medium", "high"] },
+          "exposureTarget": { "type": "string", "enum": ["direct", "indirect", "spatial"] },
+          "avoidList": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["recommendations", "exposurePlan", "rationale"],
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "pattern", "tier", "label", "benefit", "cost"],
+              "properties": {
+                "id": { "type": "string" },
+                "pattern": { "type": "string" },
+                "tier": { "type": "string", "enum": ["nature-in-the-space", "natural-analogues", "nature-of-the-space"] },
+                "label": { "type": "string" },
+                "benefit": { "type": "string" },
+                "cost": { "type": "string", "enum": ["low", "medium", "high"] }
+              }
+            }
+          },
+          "exposurePlan": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["exposure", "count", "patterns"],
+              "properties": {
+                "exposure": { "type": "string", "enum": ["direct", "indirect", "spatial"] },
+                "count": { "type": "integer", "minimum": 0 },
+                "patterns": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "rationale": { "type": "string" }
+        }
+      }
+    }
+  },
+  "roomAudit": {
+    "handler": "scripts/audit-room.js::auditRoom",
+    "inputSchema": {
+      "type": "object",
+      "required": ["roomFunction", "observations"],
+      "properties": {
+        "roomFunction": { "type": "string" },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["dimension", "note"],
+            "properties": {
+              "dimension": { "type": "string", "enum": ["balance", "proportion", "rhythm", "emphasis", "harmony", "color", "lighting", "traffic-flow", "clutter", "ergonomics", "materials", "sustainability"] },
+              "note": { "type": "string" },
+              "severity": { "type": "string", "enum": ["info", "warning", "critical"] }
+            }
+          }
+        }
+      }
+    },
+    "outputSchema": {
+      "type": "object",
+      "required": ["findings", "prioritized"],
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["dimension", "severity", "evidence", "fix"],
+            "properties": {
+              "dimension": { "type": "string" },
+              "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+              "evidence": { "type": "string" },
+              "fix": { "type": "string" }
+            }
+          }
+        },
+        "prioritized": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["priority", "item"],
+            "properties": {
+              "priority": { "type": "string", "enum": ["P0", "P1", "P2"] },
+              "item": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "colorToken": {
+      "type": "object",
+      "required": ["id", "label", "hex", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$" },
+        "label": { "type": "string", "minLength": 1 },
+        "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "role": { "type": "string", "enum": ["dominant", "secondary", "accent"] },
+        "lrv": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.nyc_output/
+coverage/
+.eslintcache
+
+# Local cache (created by scripts/seed-references.js)
+.cache/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Test output
+*.tap
+test-output/
+
+# OS junk
+*.lnk
+desktop.ini

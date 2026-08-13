@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "profiles": [
+    {
+      "id": "solo-renter-small-apartment",
+      "label": "Solo renter, small apartment (no paint)",
+      "household": ["solo", "frequent-guests"],
+      "functions": ["sleep", "work", "relax", "dine"],
+      "constraints": ["renter-no-paint", "renter-no-fixtures", "small-footprint", "low-light", "shared-multi-purpose"],
+      "notes": "Multi-purpose studio; reversible decor only; storage-friendly; lighting is mostly lamps since fixtures cannot change."
+    },
+    {
+      "id": "couple-first-home",
+      "label": "Couple, first home, mid-budget",
+      "household": ["couple", "frequent-guests"],
+      "functions": ["sleep", "cook", "dine", "relax", "entertain"],
+      "constraints": ["no-structural", "low-light"],
+      "notes": "Two-person household; combine styles with weighted MCDA when preferences differ."
+    },
+    {
+      "id": "family-young-children",
+      "label": "Family with young children",
+      "household": ["family-young-children", "pets"],
+      "functions": ["sleep", "cook", "dine", "play", "relax"],
+      "constraints": ["kid-durability", "pet-durability", "low-voc-required", "high-traffic"],
+      "notes": "Round corners, wipeable surfaces, hidden cord management, low-VOC paint, anchored furniture."
+    },
+    {
+      "id": "multi-gen-aging-in-place",
+      "label": "Multi-gen household, aging in place",
+      "household": ["multi-gen", "accessibility-needs"],
+      "functions": ["sleep", "cook", "dine", "bath", "relax"],
+      "constraints": ["low-voc-required", "no-structural", "low-ceiling"],
+      "notes": "Universal design: lever handles, contrasting trim for low vision, non-slip flooring, rocker switches at 105cm, blocking for grab bars."
+    },
+    {
+      "id": "remote-worker-bedroom-office",
+      "label": "Remote worker, bedroom + home office",
+      "household": ["solo"],
+      "functions": ["sleep", "work", "study"],
+      "constraints": ["small-footprint", "low-light"],
+      "notes": "Dual-purpose sleep + work; control light temperature for circadian; desk lighting as task layer."
+    },
+    {
+      "id": "renter-shared-apartment",
+      "label": "Roommates, shared living room",
+      "household": ["roommates", "frequent-guests"],
+      "functions": ["relax", "entertain", "dine"],
+      "constraints": ["renter-no-paint", "high-traffic"],
+      "notes": "Neutral base, removable wallpaper, soft finishes that absorb noise, easy-to-clean textiles."
+    },
+    {
+      "id": "couple-mid-century-home-office",
+      "label": "Couple, MCM home office",
+      "household": ["couple"],
+      "functions": ["work", "study", "hobby"],
+      "constraints": ["low-light"],
+      "notes": "MCM-focused; walnut tones, mustard + teal accents, task lighting on desk, statement art."
+    },
+    {
+      "id": "nursery-to-toddler",
+      "label": "Nursery that transitions to toddler room",
+      "household": ["family-young-children"],
+      "functions": ["sleep", "play", "storage"],
+      "constraints": ["low-voc-required", "kid-durability", "no-structural"],
+      "notes": "Convertibility first: crib-to-toddler-bed, modular storage, anchored dresser, blackout + dimmable lighting."
+    },
+    {
+      "id": "low-sensory-bedroom",
+      "label": "Low-sensory bedroom for ADHD/sleep hygiene",
+      "household": ["solo"],
+      "functions": ["sleep", "storage"],
+      "constraints": ["low-light", "low-voc-required"],
+      "notes": "Hidden storage, minimal contrast, blackout + warm dimmable lighting, neutral palette, no blue-light electronics in sleep zone."
+    },
+    {
+      "id": "eco-minimalist-living-room",
+      "label": "Eco-conscious minimalist living room",
+      "household": ["couple"],
+      "functions": ["relax", "entertain", "study"],
+      "constraints": ["low-voc-required", "no-structural"],
+      "notes": "FSC-certified solid wood, natural fibers, second-hand first, LED-only, plants for biophilic accent."
+    }
+  ]
+}

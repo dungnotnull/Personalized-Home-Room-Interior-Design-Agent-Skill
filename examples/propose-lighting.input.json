@@ -1,0 +1,6 @@
+{
+  "roomAreaSqm": 16,
+  "roomFunction": "relax",
+  "renterConstraint": true,
+  "circadianPriority": true
+}

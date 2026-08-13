@@ -1,0 +1,72 @@
+{
+  "version": "1.0.0",
+  "description": "Hook registration for the Interior Design Agent Skill lifecycle. Each hook is a JavaScript module with a default export function (context) -> context. Hooks are dispatched in the order listed per event.",
+  "events": {
+    "before-recommend": {
+      "description": "Runs before recommendDesign executes. Used to parse user context, normalize profiles, and resolve feature flags.",
+      "hooks": [
+        "hooks/before-recommend/parse-context.js"
+      ]
+    },
+    "after-recommend": {
+      "description": "Runs after recommendDesign returns. Used to attach the standing disclaimer, validate the merged output against tools/registry.json, and emit a state-change event.",
+      "hooks": [
+        "hooks/after-recommend/validate-schema.js",
+        "hooks/after-recommend/attach-disclaimer.js"
+      ]
+    },
+    "before-palette": {
+      "description": "Runs before buildPalette executes. Normalizes the brief, defaults warmAffinity, and validates styleId against the catalog.",
+      "hooks": [
+        "hooks/before-palette/normalize-palette-brief.js"
+      ]
+    },
+    "after-palette": {
+      "description": "Runs after buildPalette returns. Appends color-theory context to the rationale.",
+      "hooks": [
+        "hooks/after-palette/append-color-theory.js"
+      ]
+    },
+    "before-plan": {
+      "description": "Runs before proposeFloorPlan / proposeLighting executes. Validates room dimensions and constraint consistency.",
+      "hooks": [
+        "hooks/before-plan/check-constraints.js"
+      ]
+    },
+    "after-plan": {
+      "description": "Runs after proposeFloorPlan returns. Validates walkway clearances against config/defaults.json.",
+      "hooks": [
+        "hooks/after-plan/validate-clearances.js"
+      ]
+    },
+    "before-budget": {
+      "description": "Runs before estimateBudget executes. Normalizes the budget brief and defaults the tier percentages.",
+      "hooks": [
+        "hooks/before-budget/normalize-budget-brief.js"
+      ]
+    },
+    "after-budget": {
+      "description": "Runs after estimateBudget returns. Appends the disclaimer with explicit affordability note.",
+      "hooks": [
+        "hooks/after-budget/append-disclaimer.js"
+      ]
+    },
+    "on-error": {
+      "description": "Runs whenever a script or hook throws. Logs the error with context and emits a recoverable state-change event.",
+      "hooks": [
+        "hooks/on-error/handle-error.js"
+      ]
+    },
+    "on-state-change": {
+      "description": "Runs on every lifecycle event for telemetry/state synchronization. Pure emission; cannot modify context.",
+      "hooks": [
+        "hooks/on-state-change/emit-state.js"
+      ]
+    }
+  },
+  "config": {
+    "continueOnError": false,
+    "defaultTimeoutMs": 1000,
+    "logLevel": "info"
+  }
+}
